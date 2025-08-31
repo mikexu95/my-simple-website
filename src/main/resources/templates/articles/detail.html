@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title th:text="${article.title} + ' · MyApp'">文章详情</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --primary:#667eea;
+      --radius:14px;
+      --shadow:0 8px 32px rgba(31,38,135,.37);
+    }
+    *{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif;}
+    body{
+      min-height:100vh;
+      background:linear-gradient(135deg,#667eea 0%, #764ba2 100%);
+      color:#fff;
+      padding:40px 20px;
+      line-height:1.7;
+    }
+    .glass-card{
+      max-width:800px;
+      margin:0 auto;
+      padding:40px 50px;
+      background:rgba(255,255,255,.15);
+      border-radius:var(--radius);
+      backdrop-filter:blur(12px);
+      -webkit-backdrop-filter:blur(12px);
+      box-shadow:var(--shadow);
+      border:1px solid rgba(255,255,255,.18);
+      animation:fadeIn .8s ease;
+    }
+    @keyframes fadeIn{
+      from{opacity:0;transform:translateY(-20px);}
+      to{opacity:1;transform:translateY(0);}
+    }
+    .back{
+      display:inline-block;
+      margin-bottom:25px;
+      font-size:.9rem;
+      color:#fff;
+      opacity:.8;
+      text-decoration:none;
+      transition:.3s;
+    }
+    .back:hover{opacity:1;transform:translateX(-2px);}
+    h1{
+      font-size:2.2rem;
+      font-weight:600;
+      margin-bottom:8px;
+    }
+    .meta{
+      font-size:.9rem;
+      opacity:.7;
+      margin-bottom:25px;
+    }
+    .content{
+      font-size:1.05rem;
+      white-space:pre-wrap;   /* 保留换行 */
+    }
+    .actions{
+      margin-top:40px;
+      display:flex;
+      gap:15px;
+      flex-wrap:wrap;
+    }
+    .btn{
+      padding:10px 26px;
+      border:none;
+      border-radius:var(--radius);
+      background:#fff;
+      color:var(--primary);
+      font-weight:600;
+      text-decoration:none;
+      transition:.3s;
+    }
+    .btn:hover{background:#f1f1f1;}
+
+    /* 删除按钮样式 */
+    .delete-btn {
+      padding: 16px 14px !important;  /* 调整内边距使按钮变小 */
+      background: rgba(255, 71, 87, 0.1) !important; /* 半透明红色背景 */
+      color: #ff4757 !important; /* 红色图标 */
+      border: 1px solid rgba(255, 71, 87, 0.3) !important; /* 红色边框 */
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .delete-btn:hover {
+      background: rgba(255, 71, 87, 0.2) !important; /* 悬停时加深红色 */
+    }
+
+    .delete-btn svg {
+      vertical-align: middle; /* 图标垂直居中 */
+    }
+  </style>
+</head>
+<body>
+
+<div class="glass-card">
+  <!-- 返回按钮 -->
+  <a class="back" th:href="@{/articles}">← 返回列表</a>
+
+  <!-- 标题 -->
+  <h1 th:text="${article.title}">文章标题</h1>
+
+  <!-- 元信息 -->
+  <div class="meta">
+    <span th:text="${#temporals.format(article.createdAt,'yyyy-MM-dd HH:mm')}"></span>
+    · 作者：<span th:text="${article.author.username}">佚名</span>
+  </div>
+
+  <!-- 正文 -->
+  <div class="content" th:utext="${article.content}">正文内容</div>
+
+  <!-- 操作区 -->
+  <div class="actions">
+    <a class="btn" th:href="@{/articles/edit/{id}(id=${article.id})}">编辑文章</a>
+    <!-- 可继续扩展编辑/删除按钮 -->
+    <!-- 新增：删除按钮（使用表单提交 POST 请求） -->
+    <form th:action="@{/articles/delete/{id}(id=${article.id})}" method="post" style="display: inline;">
+      <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+      <button type="submit" class="btn delete-btn" title="删除文章">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+          <path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0V6z"/>
+          <path fill-rule="evenodd" d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1v1zM4.118 4L4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4H4.118zM2.5 3V2h11v1h-11z"/>
+        </svg>
+      </button>
+    </form>
+  </div>
+</div>
+
+</body>
+</html>

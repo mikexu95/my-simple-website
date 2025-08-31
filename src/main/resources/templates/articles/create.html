@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width,initial-scale=1"/>
+    <title>创建文章 · MyApp</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.ckeditor.com/ckeditor5/41.4.2/classic/ckeditor.js"></script>
+    <style>
+        :root {
+            --primary: #9266ea;
+            --radius: 14px;
+            --shadow: 0 8px 32px rgba(28, 40, 208, 0.37);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            padding: 40px 60px;
+            line-height: 1.7;
+        }
+
+        .glass-card {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 40px 50px;
+            background: rgba(255, 255, 255, .15);
+            border-radius: var(--radius);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(255, 255, 255, .18);
+            animation: fadeIn .8s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .back {
+            display: inline-block;
+            margin-bottom: 25px;
+            font-size: .9rem;
+            color: #fff;
+            opacity: .8;
+            text-decoration: none;
+            transition: .3s;
+        }
+
+        .back:hover {
+            opacity: 1;
+            transform: translateX(-2px);
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 600;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 400;
+            opacity: .9;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 16px;
+            border: none;
+            border-radius: var(--radius);
+            background: rgba(255, 255, 255, .2);
+            color: #fff;
+            font-size: 1rem;
+        }
+
+        input:focus {
+            outline: none;
+            background: rgba(255, 255, 255, .3);
+        }
+
+        /* 编辑器容器 */
+        #editor-container {
+            background: rgba(227, 218, 218, 0.2);
+
+            border-radius: var(--radius);
+            padding: 15px;
+            min-height: 300px;
+            color: #fff;
+            /* 确保编辑器整体无边框 */
+            border: none !important;
+            box-shadow: none !important;
+            /* 关键：防止子元素溢出导致的视觉问题 */
+            overflow: hidden;
+        }
+
+        /* 编辑区域 */
+        .ck.ck-editor__editable_inline {
+            border: none !important;
+            background: transparent !important;
+            color: #fff !important;
+            /* 移除所有轮廓线 */
+            outline: none !important;
+        }
+
+        .ck.ck-editor__top {
+            background: transparent !important;
+            /*border: none !important;*/
+        }
+
+        .ck.ck-sticky-panel__content {
+            background: transparent !important;
+            border: none !important;//白色线条就是你
+        }
+
+
+        /* 工具栏整体 */
+        .ck.ck-toolbar {
+            background: rgba(255, 255, 255, 0.2) !important;
+            border: none !important;
+            border-radius: var(--radius) !important;
+            /* 移除所有可能的边框 */
+            box-shadow: none !important;
+            /* 关键：移除内部元素间距 */
+            gap: 0 !important;
+            padding: 0 10px !important;
+        }
+
+        /* 工具栏按钮容器 */
+        .ck.ck-toolbar__items {
+            /* 移除按钮间的所有间距 */
+            gap: 0 !important;
+        }
+
+        /* 工具栏分隔线 */
+        .ck.ck-toolbar__separator {
+            /* 完全透明化分隔线 */
+            background: transparent !important;
+            width: 0 !important;
+            margin: 0 !important;
+        }
+
+        /* 工具栏按钮 */
+        .ck.ck-button {
+            /* 确保按钮无边框 */
+            border: none !important;
+            box-shadow: none !important;
+        }
+
+        .error {
+            color: #ff6b6b;
+            font-size: .9rem;
+            margin-top: 8px;
+        }
+
+        .btn {
+            padding: 12px 26px;
+            border: none;
+            border-radius: var(--radius);
+            background: #fff;
+            color: var(--primary);
+            font-weight: 600;
+            cursor: pointer;
+            transition: .3s;
+        }
+
+        .btn:hover {
+            background: #f1f1f1;
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+
+<div class="glass-card">
+    <!-- 返回按钮 -->
+    <a class="back" th:href="@{/articles}">← 返回列表</a>
+
+    <!-- 标题 -->
+    <h1>创建新文章</h1>
+
+    <form th:action="@{/articles/create}" th:object="${article}" method="post">
+        <div class="form-group">
+            <label for="title">标题</label>
+            <input type="text" id="title" th:field="*{title}" required placeholder="输入文章标题">
+            <span class="error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></span>
+        </div>
+
+        <div class="form-group">
+            <label for="editor-container">内容</label>
+            <textarea id="editor" name="content" th:field="*{content}" style="display:none;"></textarea>
+            <div id="editor-container"></div>
+            <span class="error" id="content-error" style="display:none;">内容不能为空</span>
+        </div>
+
+        <button type="submit" class="btn">发布文章</button>
+    </form>
+</div>
+
+<script>
+    ClassicEditor
+        .create(document.querySelector('#editor-container'), {
+            toolbar: ['heading', '|', 'bold', 'italic', 'link', 'bulletedList', 'numberedList', 'blockQuote', 'undo', 'redo']
+        })
+        .then(editor => {
+            editor.model.document.on('change:data', () => {
+                document.getElementById('editor').value = editor.getData();
+            });
+            document.getElementById('editor').value = editor.getData();
+        })
+        .catch(error => {
+            console.error(error);
+        });
+
+    document.querySelector('form').addEventListener('submit', function (e) {
+        const content = document.getElementById('editor').value;
+        if (!content.trim()) {
+            e.preventDefault();
+            document.getElementById('content-error').style.display = 'block';
+        }
+    });
+</script>
+</body>
+</html>

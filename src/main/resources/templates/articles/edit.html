@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>编辑文章 · MyApp</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --primary:#667eea;
+      --radius:12px;
+      --shadow:0 8px 32px rgba(31,38,135,.37);
+    }
+    *{box-sizing:border-box;margin:0;padding:0;font-family:'Poppins',sans-serif;}
+    body{
+      min-height:100vh;
+      background:linear-gradient(135deg,#667eea 0%, #764ba2 100%);
+      color:#fff;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:40px 20px;
+    }
+    .wrapper{
+      width:100%;
+      max-width:600px;
+      background:rgba(255,255,255,.15);
+      border-radius:var(--radius);
+      backdrop-filter:blur(10px);
+      box-shadow:var(--shadow);
+      border:1px solid rgba(255,255,255,.18);
+      padding:40px;
+    }
+    h1{margin-bottom:30px;font-size:1.8rem;font-weight:600;text-align:center;}
+
+    label{display:block;margin:15px 0 6px;font-weight:600;}
+    input,textarea{
+      width:100%;
+      padding:12px 15px;
+      border:none;
+      border-radius:var(--radius);
+      background:rgba(255,255,255,.8);
+      color:#333;
+      font-size:1rem;
+      resize:vertical;
+    }
+    .actions{
+      margin-top:30px;
+      display:flex;
+      gap:15px;
+      justify-content:center;
+    }
+    .btn{
+      padding:10px 28px;
+      border:none;
+      border-radius:var(--radius);
+      font-weight:600;
+      cursor:pointer;
+      text-decoration:none;
+      text-align:center;
+      transition:.3s;
+    }
+    .btn.primary{
+      background:#fff;
+      color:var(--primary);
+    }
+    .btn.primary:hover{background:#f1f1f1;}
+    .btn.secondary{
+      background:rgba(255,255,255,.2);
+      color:#fff;
+      border:1px solid rgba(255,255,255,.3);
+    }
+    .btn.secondary:hover{background:rgba(255,255,255,.3);}
+  </style>
+</head>
+<body>
+<div class="wrapper">
+  <h1>编辑文章</h1>
+
+  <form th:action="@{/articles/edit/{id}(id=${article.id})}" th:object="${article}" method="post">
+    <label>标题</label>
+    <input type="text" th:field="*{title}" placeholder="请输入文章标题" required>
+
+    <label>内容</label>
+    <textarea th:field="*{content}" rows="8" placeholder="请输入正文内容" required></textarea>
+
+    <div class="actions">
+      <button type="submit" class="btn primary">更新文章</button>
+      <a th:href="@{/articles}" class="btn secondary">取消</a>
+    </div>
+  </form>
+</div>
+</body>
+</html>

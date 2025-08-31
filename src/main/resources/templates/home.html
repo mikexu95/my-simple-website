@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>首页 · MyApp</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #9266ea;
+            --radius: 12px;
+            --shadow: 0 8px 32px rgba(28, 40, 208, 0.37);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            padding: 20px;
+        }
+
+        /* 页面整体布局 */
+        .page-layout {
+            display: flex;
+            flex-direction: column;
+            max-width: 1400px;
+            margin: 0 auto;
+            gap: 30px;
+        }
+
+        /* 上部区域 */
+        .upper-section {
+            display: flex;
+            gap: 30px;
+        }
+
+        /* 上部左侧 - 欢迎卡片 */
+        .welcome-column {
+            flex: 1;
+            min-width: 300px;
+            max-width: 400px;
+        }
+
+        /* 上部右侧 - 功能卡片 */
+        .functions-column {
+            flex: 2;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            align-content: start;
+        }
+
+        /* 下部文章列表区域 */
+        .articles-section {
+            width: 100%;
+        }
+
+        /* 欢迎卡片样式 */
+        .welcome-card {
+            width: 100%;
+            padding: 30px;
+            background: rgba(255, 255, 255, .15);
+            border-radius: var(--radius);
+            backdrop-filter: blur(10px);
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(255, 255, 255, .18);
+            text-align: center;
+            animation: fadeIn .8s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .welcome-card h2 {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .welcome-card p {
+            margin: 6px 0;
+            font-size: 1rem;
+            opacity: .9;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            margin-top: 4px;
+            background: rgba(255, 255, 255, .25);
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .welcome-actions {
+            margin-top: 25px;
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        /* 功能卡片样式 */
+        .card {
+            background: rgba(255, 255, 255, .15);
+            border-radius: var(--radius);
+            backdrop-filter: blur(10px);
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(255, 255, 255, .18);
+            padding: 25px;
+            text-align: center;
+            transition: .3s;
+            height: 100%;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card h3 {
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+
+        .card p {
+            margin-bottom: 25px;
+            font-size: .95rem;
+            opacity: .9;
+            line-height: 1.5;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 10px 24px;
+            border: none;
+            border-radius: var(--radius);
+            background: #fff;
+            color: var(--primary);
+            font-weight: 600;
+            text-decoration: none;
+            transition: .3s;
+        }
+
+        .btn:hover {
+            background: #f1f1f1;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        /* 文章列表样式 */
+        .articles-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .articles-header h2 {
+            font-size: 2rem;
+            font-weight: 600;
+        }
+
+        .article-card {
+            background: rgba(255, 255, 255, .15);
+            border-radius: var(--radius);
+            backdrop-filter: blur(12px);
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(255, 255, 255, .18);
+            padding: 25px 30px;
+            margin-bottom: 20px;
+            transition: transform .3s;
+        }
+
+        .article-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .article-card h2 {
+            font-size: 1.6rem;
+            margin-bottom: 12px;
+        }
+
+        .article-card .meta {
+            font-size: .85rem;
+            opacity: .7;
+            margin-bottom: 15px;
+        }
+
+        .article-card .summary {
+            font-size: 1rem;
+            line-height: 1.6;
+            opacity: .9;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .read-more {
+            display: inline-block;
+            margin-top: 15px;
+            color: #fff;
+            font-weight: 600;
+            text-decoration: none;
+            background: rgba(255, 255, 255, .2);
+            padding: 6px 14px;
+            border-radius: 20px;
+            transition: .3s;
+        }
+
+        .read-more:hover {
+            background: rgba(255, 255, 255, .35);
+        }
+
+        .read-more:active {
+            transform: scale(0.98);
+        }
+
+        .empty-tip {
+            text-align: center;
+            font-size: 1.1rem;
+            opacity: .8;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 1000px) {
+            .upper-section {
+                flex-direction: column;
+            }
+
+            .welcome-column {
+                max-width: 100%;
+            }
+        }
+        /* 新增访问量统计样式 */
+        .visit-stats {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, .15);
+            border-radius: var(--radius);
+            backdrop-filter: blur(10px);
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(255, 255, 255, .18);
+            padding: 15px;
+            font-size: 0.9rem;
+            z-index: 100;
+        }
+
+        .visit-stats h3 {
+            margin-bottom: 10px;
+            font-size: 1rem;
+            text-align: center;
+        }
+
+        .visit-stats .stat-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+        }
+
+        .visit-stats .stat-value {
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+<div class="page-layout">
+    <!-- 上部区域 -->
+    <div class="upper-section">
+        <!-- 左侧欢迎卡片 -->
+        <div class="welcome-column">
+            <div class="welcome-card">
+                <div th:if="${username != '访客'}">
+                    <h2>Hello, <span th:text="${username}"></span>!</h2>
+                </div>
+                <div th:if="${username == '访客'}">
+                    <h2>您好，访客！<a class="btn" th:href="@{/login}">请登录</a></h2>
+                </div>
+
+                <p>当前服务器时间：
+                    <span th:text="${#temporals.format(currentTime, 'yyyy-MM-dd HH:mm:ss')}">-</span>
+                </p>
+
+                <p th:text="${message}">欢迎回来！</p>
+
+                <div class="welcome-actions">
+                    <a class="btn" th:href="@{/}">刷新页面</a>
+                    <form th:action="@{/logout}" method="post" style="display:inline;">
+                        <button type="submit" class="btn">安全退出</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- 右侧功能卡片 -->
+        <div class="functions-column">
+            <!-- 卡片 1：个人信息 -->
+            <div class="card">
+                <h3>个人中心</h3>
+                <p>查看和编辑您的个人资料。</p>
+                <a class="btn" th:href="@{/profile}">立即进入</a>
+            </div>
+
+            <!-- 卡片 2：我的发布 -->
+            <div class="card">
+                <h3>我的发布</h3>
+                <p>这里集中展示自己发布的文章</p>
+                <a class="btn" th:href="@{/articles/my}">看看我的</a>
+            </div>
+
+            <!-- 卡片 3：创建文章 -->
+            <div class="card">
+                <h3>撰写文章</h3>
+                <p>发布技术心得、生活随想，与世界分享您的洞见。</p>
+                <a class="btn" th:href="@{/articles/create}">开始写作</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 下部文章列表区域 -->
+    <div class="articles-section">
+        <div class="articles-header">
+            <h2>最新文章</h2>
+        </div>
+
+        <div th:each="article,iter : ${articles}" class="article-card">
+            <h2 th:text="${article.title}">文章标题占位</h2>
+            <div class="meta">
+                <span th:text="${#temporals.format(article.createdAt, 'yyyy-MM-dd HH:mm')}"></span>
+                <span> · 作者：</span>
+                <span th:text="${article.authorUsername}">未知作者</span>
+            </div>
+            <div class="summary" th:text="${#strings.abbreviate(article.content, 100)}">文章摘要占位……</div>
+            <a class="read-more" th:href="@{/articles/{id}(id=${article.id})}">阅读全文</a>
+        </div>
+
+        <div th:if="${#lists.isEmpty(articles)}" class="empty-tip">
+            暂无文章，敬请期待！
+        </div>
+    </div>
+
+    <!-- 新增访问量统计小卡片 -->
+    <div class="visit-stats">
+        <h3>访问量统计</h3>
+        <div class="stat-item">
+            <span>今天:</span>
+            <span class="stat-value" th:text="${visitCounts.today}">0</span>
+        </div>
+        <div class="stat-item">
+            <span>昨天:</span>
+            <span class="stat-value" th:text="${visitCounts.yesterday}">0</span>
+        </div>
+        <div class="stat-item">
+            <span>前天:</span>
+            <span class="stat-value" th:text="${visitCounts.dayBeforeYesterday}">0</span>
+        </div>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>文章列表 · MyApp</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #667eea;
+      --secondary: #764ba2;
+      --radius: 14px;
+      --shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+      --transition: all 0.3s ease;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+      color: #fff;
+      padding: 40px 20px;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .header-wrapper {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 40px;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 2.2rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+      margin: 0;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: var(--radius);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 600;
+      transition: var(--transition);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .btn:hover {
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    .btn-primary {
+      background: rgba(255, 255, 255, 0.9);
+      color: var(--primary);
+    }
+
+    .btn-primary:hover {
+      background: #fff;
+    }
+
+    .list-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 30px;
+    }
+
+    .article-card {
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: var(--radius);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 30px 35px;
+      animation: fadeIn 0.8s ease both;
+      transition: var(--transition);
+    }
+
+    .article-card:hover {
+      transform: translateY(-4px);
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .article-card h2 {
+      font-size: 1.6rem;
+      margin-bottom: 12px;
+      color: #fff;
+    }
+
+    .meta {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      font-size: 0.85rem;
+      opacity: 0.7;
+      margin-bottom: 15px;
+    }
+
+    .summary {
+      font-size: 1rem;
+      line-height: 1.6;
+      opacity: 0.9;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 15px;
+    }
+
+    .read-more {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: #fff;
+      font-weight: 600;
+      text-decoration: none;
+      background: rgba(255, 255, 255, 0.2);
+      padding: 8px 16px;
+      border-radius: 20px;
+      transition: var(--transition);
+    }
+
+    .read-more:hover {
+      background: rgba(255, 255, 255, 0.35);
+    }
+
+    .stats {
+      display: flex;
+      gap: 15px;
+      font-size: 0.9rem;
+      opacity: 0.7;
+    }
+
+    .stat {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .empty-tip {
+      text-align: center;
+      font-size: 1.1rem;
+      opacity: 0.8;
+      padding: 40px 0;
+    }
+
+    .pagination {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 40px;
+    }
+
+    .pagination a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 4px;
+      text-decoration: none;
+      color: white;
+      transition: var(--transition);
+    }
+
+    .pagination a:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .pagination a.active {
+      background: var(--primary);
+    }
+
+    .pagination a.disabled {
+      opacity: 0.5;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header-wrapper">
+    <a th:href="@{/}" class="btn">
+      <i class="fas fa-home"></i> 返回主页
+    </a>
+    <h1>最新文章</h1>
+    <a th:href="@{/articles/create}" class="btn btn-primary">
+      <i class="fas fa-plus"></i> 新建文章
+    </a>
+  </div>
+
+  <div class="list-wrapper">
+    <!-- 循环文章 -->
+    <div th:each="article,iter : ${page.content}"
+         class="article-card"
+         th:style="'animation-delay:'+ ${iter.index*0.1} +'s'">
+      <h2 th:text="${article.title}">文章标题占位</h2>
+
+      <div class="meta">
+        <span th:text="${#temporals.format(article.createdAt, 'yyyy-MM-dd HH:mm')}">2025-08-05 12:00</span>
+        <span>·</span>
+        <span>作者：<span th:text="${article.authorUsername}">未知作者</span></span>
+      </div>
+
+      <div class="summary" th:text="${#strings.abbreviate(article.content, 100)}">文章摘要占位……</div>
+
+      <div class="footer">
+        <a class="read-more" th:href="@{/articles/{id}(id=${article.id})}">
+          <i class="fas fa-book-open"></i> 阅读全文
+        </a>
+        <div class="stats">
+          <span class="stat like-btn" th:data-article-id="${article.id}">
+            <i class="far fa-heart" th:classappend="${article.likeStatus?.likedByCurrentUser} ? 'fas' : 'far'"></i>
+            <span class="like-count" th:text="${article.likeStatus?.totalLikes ?: 0}">0</span>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 无数据提示 -->
+    <div th:if="${#lists.isEmpty(page.content)}" class="empty-tip">
+      <i class="far fa-folder-open" style="font-size: 2rem; margin-bottom: 15px;"></i><br>
+      暂无文章，敬请期待！
+    </div>
+  </div>
+
+  <!-- 分页导航 -->
+  <div th:if="${page.totalPages > 1}" class="pagination">
+    <a th:href="@{/articles(page=1)}" th:classappend="${page.number == 0} ? 'disabled'">
+      <i class="fas fa-angle-double-left"></i>
+    </a>
+    <a th:href="@{/articles(page=${page.number})}" th:unless="${page.first}">
+      <i class="fas fa-angle-left"></i>
+    </a>
+
+    <!-- 页码按钮 -->
+    <span th:each="i : ${#numbers.sequence(1, page.totalPages)}">
+      <a th:href="@{/articles(page=${i})}"
+         th:text="${i}"
+         th:classappend="${i == page.number + 1} ? 'active'"></a>
+    </span>
+
+    <a th:href="@{/articles(page=${page.number + 2})}" th:unless="${page.last}">
+      <i class="fas fa-angle-right"></i>
+    </a>
+    <a th:href="@{/articles(page=${page.totalPages})}"
+       th:classappend="${page.number + 1 == page.totalPages} ? 'disabled'">
+      <i class="fas fa-angle-double-right"></i>
+    </a>
+  </div>
+</div>
+
+<script th:inline="javascript">
+  /*<![CDATA[*/
+  document.addEventListener('DOMContentLoaded', function() {
+
+    // 1. 利用Thymeleaf内联功能，直接获取CSRF Token和Header名称，安全可靠
+    const csrfToken = /*[[${_csrf.token}]]*/ null;
+    const csrfHeaderName = /*[[${_csrf.headerName}]]*/ null;
+
+    const likeContainers = document.querySelectorAll('.like-btn');
+
+    // 定义一个统一的函数来更新UI
+    function updateLikeUI(container, status) {
+      const heartIcon = container.querySelector('i');
+      const countSpan = container.querySelector('.like-count');
+
+      if (status.likedByCurrentUser) {
+        heartIcon.classList.remove('far');
+        heartIcon.classList.add('fas');
+      } else {
+        heartIcon.classList.remove('fas');
+        heartIcon.classList.add('far');
+      }
+
+      countSpan.textContent = status.totalLikes;
+    }
+
+    // 2. 页面加载时获取初始状态
+    likeContainers.forEach(container => {
+      const articleId = container.getAttribute('data-article-id');
+      if (!articleId) return;
+
+      fetch(`/api/likes/article/${articleId}/status`)
+              .then(response => response.json())
+              .then(status => {
+                updateLikeUI(container, status);
+              })
+              .catch(error => console.error(`获取文章 ${articleId} 初始点赞状态失败:`, error));
+    });
+
+    // 3. 为每个点赞容器绑定点击事件
+    likeContainers.forEach(container => {
+      container.addEventListener('click', function() {
+        const articleId = this.getAttribute('data-article-id');
+        if (!articleId) return;
+
+        // 构造请求头，并带上CSRF令牌
+        const headers = {
+          'Content-Type': 'application/json'
+        };
+        if (csrfToken) {
+          headers[csrfHeaderName] = csrfToken;
+        }
+
+        fetch(`/api/likes/article/${articleId}`, {
+          method: 'POST',
+          headers: headers // 使用我们构造的请求头
+        })
+                .then(response => {
+                  if (response.status === 403) {
+                    alert('请先登录再操作！');
+                    window.location.href = '/login';
+                    return Promise.reject('用户未登录');
+                  }
+                  return response.json();
+                })
+                .then(newStatus => {
+                  updateLikeUI(container, newStatus);
+                })
+                .catch(error => console.error(`文章 ${articleId} 点赞操作失败:`, error));
+      });
+    });
+  });
+  /*]]>*/
+</script>
+</body>
+</html>
+
+</body>
+</html>
