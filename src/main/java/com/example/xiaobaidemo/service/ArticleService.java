@@ -1,12 +1,15 @@
 package com.example.xiaobaidemo.service;
 
-import com.example.xiaobaidemo.AppConstants;
+import com.example.xiaobaidemo.constants.AppConstants;
 import com.example.xiaobaidemo.dao.Article;
 import com.example.xiaobaidemo.dao.ArticleRepository;
 import com.example.xiaobaidemo.dao.User;
 import com.example.xiaobaidemo.dto.ArticleCacheDTO;
 import com.example.xiaobaidemo.dto.PageDTO;
+import com.example.xiaobaidemo.dto.event.ArticleEventDTO;
 import com.example.xiaobaidemo.exception.ResourceNotFoundException;
+import com.example.xiaobaidemo.redisSream.ArticleMessageProducer;
+import jakarta.annotation.Resource;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -15,10 +18,8 @@ import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.ValueOperations;
 import org.springframework.stereotype.Service;
 
-import javax.management.relation.RelationNotFoundException;
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Optional;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
@@ -26,6 +27,9 @@ import java.util.stream.Collectors;
 public class ArticleService {
     private final ArticleRepository articleRepository;
     private final RedisTemplate<String, Object> redisTemplate;
+
+    @Resource
+    private ArticleMessageProducer articleMessageProducer;
 
     public ArticleService(ArticleRepository articleRepository, RedisTemplate<String, Object> redisTemplate) {
         this.articleRepository = articleRepository;
@@ -130,6 +134,19 @@ public class ArticleService {
         article.setUpdatedAt(LocalDateTime.now());
         //清除缓存，下同
         Article savedArticle = articleRepository.save(article);
+
+        //数据库操作成功之后，发送时间消息
+        if (savedArticle != null && savedArticle.getId() != null) {
+            ArticleEventDTO event = new ArticleEventDTO(
+                    "CREATE", // 事件类型
+                    savedArticle.getId(),
+                    savedArticle.getTitle(),
+                    author.getId(), // 发送作者的ID
+                    LocalDateTime.now()
+            );
+            articleMessageProducer.sendNewArticleMessage(event);
+        }
+
         // 更新缓存而不是删除
         updateArticlesCache();
         return savedArticle;
@@ -159,7 +176,19 @@ public class ArticleService {
         article.setTitle(updatedArticle.getTitle());
         article.setContent(updatedArticle.getContent());
         article.setUpdatedAt(LocalDateTime.now());
+
         Article savedArticle = articleRepository.save(article);
+
+        // 发送更新事件
+        ArticleEventDTO event = new ArticleEventDTO(
+                "UPDATE",
+                savedArticle.getId(),
+                savedArticle.getTitle(),
+                author.getId(),
+                LocalDateTime.now()
+        );
+        articleMessageProducer.sendNewArticleMessage(event);
+
         updateArticlesCache();
         return savedArticle;
     }
@@ -168,7 +197,22 @@ public class ArticleService {
         Article article = articleRepository.findByIdAndAuthor(id, author)
                 .orElseThrow(() -> new ResourceNotFoundException("文章不存在或者无权修改"));
 
+        // 注意：删除操作需要先发送消息，再执行删除
+        // 因为删除后就无法从 article 对象获取信息了
+        ArticleEventDTO event = new ArticleEventDTO(
+                "DELETE",
+                article.getId(),
+                article.getTitle(),
+                author.getId(),
+                LocalDateTime.now()
+        );
+
         articleRepository.delete(article);
+
+        // 发送消息放在删除动作之后更好，防止消息发送成功但删除失败
+        // 但需要提前把ID等信息准备好
+        articleMessageProducer.sendNewArticleMessage(event);
+
         updateArticlesCache();
     }
 

@@ -1,10 +1,9 @@
 package com.example.xiaobaidemo.like;
 
-import com.example.xiaobaidemo.AppConstants;
+import com.example.xiaobaidemo.constants.AppConstants;
 import jakarta.annotation.Resource;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
-import org.springframework.web.bind.annotation.RestController;
 
 import java.util.concurrent.TimeUnit;
 
